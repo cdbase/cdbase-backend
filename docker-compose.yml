@@ -1,0 +1,117 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:18-alpine
+    container_name: dbflow-postgres
+    environment:
+      POSTGRES_DB: dbflow
+      POSTGRES_USER: dbflow_user
+      POSTGRES_PASSWORD: dbflow_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+      - ./init-scripts:/docker-entrypoint-initdb.d
+      - ./db/migrations:/docker-entrypoint-initdb.d/migrations:ro
+    networks:
+      - dbflow-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dbflow_user -d dbflow"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  postgres_test:
+    image: postgres:18-alpine
+    container_name: dbflow-postgres-test
+    environment:
+      POSTGRES_DB: dbflow_test
+      POSTGRES_USER: dbflow_test_user
+      POSTGRES_PASSWORD: dbflow_test_password
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_test_data:/var/lib/postgresql
+    networks:
+      - dbflow-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dbflow_test_user -d dbflow_test"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  # Go Backend Application
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: dbflow-backend
+    ports:
+      - "8080:8080"
+    environment:
+      SERVER_PORT: 8080
+      DATABASE_URL: postgres://dbflow_user:dbflow_password@postgres:5432/dbflow?sslmode=disable
+      JWT_SECRET: your-super-secret-jwt-key-change-in-production
+      ENVIRONMENT: development
+      MIGRATIONS_PATH: ./migrations
+      ADMIN_EMAIL: admin@example.com
+      ADMIN_USERNAME: admin
+      ADMIN_PASSWORD: adminadmin
+      ADMIN_FULL_NAME: "Admin"
+      AUTO_REGISTER_TEST_DB: "true"
+      TEST_DB_ENVIRONMENT: development
+      TEST_DB_NAME: postgres-test
+      TEST_DB_HOST: postgres_test
+      TEST_DB_PORT: 5432
+      TEST_DB_DATABASE: dbflow_test
+      TEST_DB_USERNAME: dbflow_test_user
+      TEST_DB_PASSWORD: dbflow_test_password
+      # Database passwords for different environments
+      DB_PASSWORD_DEV: dev_password
+      DB_PASSWORD_STAGING: staging_password
+      DB_PASSWORD_PROD: prod_password
+    volumes:
+      - ./migrations:/app/migrations
+      - ./temp:/app/temp
+    networks:
+      - dbflow-network
+    depends_on:
+      postgres:
+        condition: service_healthy
+      postgres_test:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  frontend:
+    build:
+      context: ../db-flow-frontend
+      dockerfile: Dockerfile
+    container_name: dbflow-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      VITE_API_URL: localhost:8080
+    networks:
+      - dbflow-network
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+    driver: local
+  postgres_test_data:
+    driver: local
+
+networks:
+  dbflow-network:
+    driver: bridge

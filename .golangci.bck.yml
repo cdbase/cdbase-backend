@@ -1,0 +1,60 @@
+run:
+  timeout: 5m
+  modules-download-mode: readonly
+
+output:
+  format: colored-line-number
+  print-issued-lines: true
+  print-linter-name: true
+
+linters-settings:
+  errcheck:
+    check-type-assertions: false
+    check-blank: false
+    exclude-functions:
+      - fmt.*
+      - (github.com/gin-gonic/gin.Context).Error
+      - (github.com/jackc/pgx/v5.Tx).Rollback
+      - (github.com/gin-gonic/gin.Context).ShouldBindJSON
+      - (crypto/rand.Reader).Read
+      - h.activityHandler.LogActivity
+  
+  staticcheck:
+    checks: [ "all" ]
+  
+  unused:
+    check-exported: false
+
+linters:
+  enable:
+    - errcheck
+    - staticcheck
+    - unused
+    - gosimple
+    - govet
+    - ineffassign
+    - misspell
+    - unconvert
+    - unparam
+    - nakedret
+    - prealloc
+    - gocritic
+    - gofmt
+    - goimports
+
+issues:
+  exclude-rules:
+    # Exclude some linters from running on tests files
+    - path: _test\.go
+      linters:
+        - errcheck
+        - staticcheck
+        - unused
+    
+    # Exclude certain staticcheck deprecation warnings
+    - linters:
+        - staticcheck
+      text: "SA1019:"
+
+  max-issues-per-linter: 0
+  max-same-issues: 0

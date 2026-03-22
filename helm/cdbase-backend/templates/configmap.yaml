@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "cdbase-backend.fullname" . }}
+  labels:
+    {{- include "cdbase-backend.labels" . | nindent 4 }}
+data:
+  # Database configuration
+  database-host: {{ .Values.database.host | quote }}
+  database-port: {{ .Values.database.port | quote }}
+  database-name: {{ .Values.database.name | quote }}
+  database-username: {{ .Values.database.username | quote }}
+  
+  # Application settings
+  log-level: {{ .Values.logging.level | quote }}
+  log-format: {{ .Values.logging.format | quote }}
+  
+  # Migration settings
+  migrations-path: {{ .Values.migrations.path | quote }}
+  migrations-timeout: {{ .Values.migrations.timeout | quote }}

@@ -1,0 +1,60 @@
+version: "2"
+run:
+  modules-download-mode: readonly
+linters:
+  enable:
+    - gocritic
+    - misspell
+    - nakedret
+    - prealloc
+    - unconvert
+    - unparam
+    - gosec
+  # staticcheck:
+  #   checks:
+  #     - all
+  exclusions:
+    generated: lax
+    presets:
+      - comments
+      - common-false-positives
+      - legacy
+      - std-error-handling
+    rules:
+      - linters:
+          - errcheck
+          - staticcheck
+          - unused
+        path: _test\.go
+      - linters:
+          - gosec
+        text: "G101:"
+        path: _test\.go
+      - linters:
+          - gosec
+        text: "G117:"
+        path: _test\.go
+      - linters:
+          - staticcheck
+        text: "SA1019:"
+      - linters:
+          - gosec
+        text: "G306"
+        path: integration/.*_test\.go
+    paths:
+      - third_party$
+      - builtin$
+      - examples$
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  exclusions:
+    generated: lax
+    paths:
+      - third_party$
+      - builtin$
+      - examples$

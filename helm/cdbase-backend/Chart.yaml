@@ -1,0 +1,23 @@
+apiVersion: v2
+name: cdbase-backend
+description: CdBase — Database Change Management Service
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
+keywords:
+  - cdbase
+  - database
+  - migrations
+  - devops
+home: https://cdbase.dev
+sources:
+  - https://github.com/cdbase/cdbase-backend
+maintainers:
+  - name: CdBase Team
+    email: team@cdbase.dev
+
+dependencies:
+  - name: postgresql
+    version: 12.x.x
+    repository: https://charts.bitnami.com/bitnami
+    condition: postgresql.enabled

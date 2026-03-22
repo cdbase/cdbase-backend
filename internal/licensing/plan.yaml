@@ -1,0 +1,59 @@
+plans:
+  - type: FREE
+    maxEnvironments: 3
+    maxDatabases: 3
+    maxSeats: 5
+    features:
+      - FEATURE_BASIC_MIGRATIONS
+      - FEATURE_BASIC_RBAC
+      - FEATURE_EMAIL_AUTH
+      - FEATURE_POSTGRESQL
+
+  - type: PRO
+    maxEnvironments: -1
+    maxDatabases: -1
+    maxSeats: -1
+    features:
+      # All Free features
+      - FEATURE_BASIC_MIGRATIONS
+      - FEATURE_BASIC_RBAC
+      - FEATURE_EMAIL_AUTH
+      - FEATURE_POSTGRESQL
+      # Pro features
+      - FEATURE_FULL_RBAC
+      - FEATURE_MYSQL
+      - FEATURE_SQLITE
+      - FEATURE_CLICKHOUSE
+      - FEATURE_SQL_VALIDATION
+      - FEATURE_SSO_GOOGLE
+      - FEATURE_SLACK_INTEGRATION
+      - FEATURE_ACTIVITY_LOG
+      - FEATURE_STATISTICS
+
+  - type: ENTERPRISE
+    maxEnvironments: -1
+    maxDatabases: -1
+    maxSeats: -1
+    features:
+      # All Free features
+      - FEATURE_BASIC_MIGRATIONS
+      - FEATURE_BASIC_RBAC
+      - FEATURE_EMAIL_AUTH
+      - FEATURE_POSTGRESQL
+      # All Pro features
+      - FEATURE_FULL_RBAC
+      - FEATURE_MYSQL
+      - FEATURE_SQLITE
+      - FEATURE_CLICKHOUSE
+      - FEATURE_SQL_VALIDATION
+      - FEATURE_SSO_GOOGLE
+      - FEATURE_SLACK_INTEGRATION
+      - FEATURE_ACTIVITY_LOG
+      - FEATURE_STATISTICS
+      # Enterprise features
+      - FEATURE_CUSTOM_BRANDING
+      - FEATURE_CUSTOM_SSO
+      - FEATURE_ADVANCED_AUDIT
+      - FEATURE_API_ACCESS
+      - FEATURE_CUSTOM_SQL_RULES
+      - FEATURE_MULTI_TEAM

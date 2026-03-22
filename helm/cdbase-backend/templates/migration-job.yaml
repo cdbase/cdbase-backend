@@ -1,0 +1,95 @@
+{{- if and .Values.migration.enabled (not .Values.migration.skip) }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "cdbase-backend.fullname" . }}-migration
+  labels:
+    {{- include "cdbase-backend.labels" . | nindent 4 }}
+    app.kubernetes.io/component: migration
+  annotations:
+    "helm.sh/hook": pre-install,pre-upgrade
+    "helm.sh/hook-weight": "1"
+    "helm.sh/hook-delete-policy": hook-succeeded
+spec:
+  backoffLimit: {{ .Values.migration.backoffLimit | default 3 }}
+  activeDeadlineSeconds: {{ .Values.migration.activeDeadlineSeconds | default 300 }}
+  template:
+    metadata:
+      labels:
+        {{- include "cdbase-backend.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: migration
+    spec:
+      restartPolicy: Never
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "cdbase-backend.serviceAccountName" . }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+      - name: migration
+        image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+        imagePullPolicy: {{ .Values.image.pullPolicy }}
+        command:
+        - /bin/sh
+        - -c
+        - |
+          echo "Starting database migration..."
+          
+          # Verify required tools are available
+          command -v dbmate >/dev/null 2>&1 || { echo "dbmate not found"; exit 1; }
+          command -v pg_isready >/dev/null 2>&1 || { echo "pg_isready not found"; exit 1; }
+          
+          echo "Waiting for database to be ready..."
+          
+          # Wait for database to be ready using pg_isready
+          until pg_isready -h {{ .Values.postgresql.host | default (printf "%s-postgresql" .Release.Name) }} -p {{ .Values.postgresql.primary.service.ports.postgresql | default "5432" }} -U {{ .Values.postgresql.auth.username }}; do
+            echo "Database is not ready yet. Waiting..."
+            sleep 2
+          done
+          
+          echo "Database is ready. Running migrations..."
+          
+          # Set timeout for migration command
+          timeout {{ .Values.migrations.timeout }} dbmate --url "${DATABASE_URL}" --migrations-dir "/app/migrations" migrate
+          
+          if [ $? -eq 0 ]; then
+            echo "Migrations completed successfully!"
+          else
+            echo "Migration failed!"
+            exit 1
+          fi
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: {{ include "cdbase-backend.fullname" . }}
+              key: database-url
+        - name: DBMATE_PATH
+          value: "{{ .Values.migrations.dbmatePath }}"
+        - name: PGPASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: {{ include "cdbase-backend.fullname" . }}
+              key: db-password-{{ .Values.environment | default "dev" }}
+        {{- with .Values.migration.env }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+        resources:
+          {{- toYaml .Values.migration.resources | nindent 12 }}
+        securityContext:
+          {{- toYaml .Values.securityContext | nindent 12 }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+{{- end }}

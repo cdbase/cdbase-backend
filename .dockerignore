@@ -1,0 +1,86 @@
+# Git
+.git
+.gitignore
+
+# Documentation
+README.md
+DEPLOYMENT.md
+
+# CI/CD
+.github/
+
+# Helm charts
+helm/
+
+# Local development
+.env
+.env.local
+.env.*.local
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Test files
+*_test.go
+coverage.out
+coverage.html
+
+# Temporary files
+temp/
+tmp/
+.air.toml
+
+# Build artifacts (keep only the final binary)
+bin/
+build/
+dist/
+server
+
+# Local database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Node modules (if any frontend dependencies)
+node_modules/
+
+# Docker files
+docker-compose.yml
+docker-compose.*.yml
+Dockerfile*
+.dockerignore
+
+# Kubernetes files
+*.yaml
+*.yml
+!docker-compose.yml
+
+# Local scripts and tools
+Makefile
+scripts/
+
+# Go specific
+go.work
+vendor/
+
+# Keep only necessary files for build
+!go.mod
+!go.sum
+!cmd/
+!internal/
+!migrations/
+!init-scripts/

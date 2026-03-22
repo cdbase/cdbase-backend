@@ -1,0 +1,94 @@
+CDBase Commercial License
+Copyright (c) 2026 CDBase. All Rights Reserved.
+
+This software and associated documentation files (the "Software") contain
+both open source components (licensed under the Apache License 2.0, see LICENSE)
+and proprietary commercial components covered by this Commercial License.
+
+== COMMERCIAL LICENSE TERMS ==
+
+1. DEFINITIONS
+
+   "Commercial Features" means any functionality, module, plugin, or component
+   of the Software that is explicitly marked as proprietary or commercial,
+   or located in directories/files designated as commercial in the repository.
+
+   "Licensee" means the individual or Legal Entity that has obtained a valid
+   commercial license from CDBase.
+
+   "CDBase" means the organization developing and maintaining this Software.
+
+2. GRANT OF LICENSE
+
+   Subject to the terms of a valid, paid Commercial License Agreement
+   separately executed between Licensee and CDBase, CDBase grants Licensee
+   a non-exclusive, non-transferable, limited right to:
+
+   (a) Use the Commercial Features in production environments;
+   (b) Integrate the Commercial Features into Licensee's internal systems
+       or products;
+   (c) Make reasonable copies for backup and archival purposes.
+
+3. RESTRICTIONS
+
+   Unless explicitly permitted in a separate written agreement, Licensee
+   may NOT:
+
+   (a) Sublicense, sell, resell, transfer, assign, or otherwise commercially
+       exploit the Commercial Features to any third party;
+   (b) Modify, translate, adapt, or create derivative works based on the
+       Commercial Features;
+   (c) Reverse engineer, disassemble, decompile, or otherwise attempt to
+       derive the source code of the Commercial Features;
+   (d) Remove or alter any proprietary notices, labels, or marks on the
+       Commercial Features;
+   (e) Use the Commercial Features to build a competing product or service;
+   (f) Make the Commercial Features available to third parties as a
+       hosted or managed service.
+
+4. OWNERSHIP
+
+   CDBase retains all intellectual property rights, title, and interest in
+   and to the Commercial Features, including all copies and derivative works
+   thereof. This License does not convey any ownership rights to Licensee.
+
+5. OBTAINING A COMMERCIAL LICENSE
+
+   To obtain a commercial license, please contact:
+
+       CDBase
+       Email: cdbase@cdbase.dev
+       Website: https://cdbase.dev
+
+6. DISCLAIMER OF WARRANTIES
+
+   THE COMMERCIAL FEATURES ARE PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND,
+   EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT.
+   IN NO EVENT SHALL CDBASE BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER
+   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+   FROM, OUT OF OR IN CONNECTION WITH THE COMMERCIAL FEATURES.
+
+7. TERMINATION
+
+   This license is effective until terminated. CDBase may terminate this
+   license immediately upon written notice if Licensee breaches any term
+   of this agreement. Upon termination, Licensee must destroy all copies
+   of the Commercial Features in its possession.
+
+8. GOVERNING LAW
+
+   This License shall be governed by and construed in accordance with the
+   laws of the Republic of Estonia, without regard to its conflict of law
+   provisions. Any disputes arising under this License shall be subject
+   to the exclusive jurisdiction of the competent courts of Estonia.
+
+== DUAL LICENSING NOTE ==
+
+This repository contains code under two licenses:
+
+  - Open source base code: Apache License 2.0 (see LICENSE)
+  - Commercial features:   CDBase Commercial License (this file)
+
+If you are unsure which license applies to a specific part of the codebase,
+please contact us at cdbase@cdbase.dev.

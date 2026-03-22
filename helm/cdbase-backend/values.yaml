@@ -1,0 +1,189 @@
+# Default values for cdbase-backend.
+# Override these values in your own values file or via --set flags.
+
+replicaCount: 1
+
+image:
+  repository: ghcr.io/cdbase/cdbase-backend
+  pullPolicy: IfNotPresent
+  # Overrides the image tag; defaults to the chart's appVersion.
+  tag: ""
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  annotations: {}
+  # If not set and create is true, a name is generated using the fullname template.
+  name: ""
+
+podAnnotations: {}
+
+podSecurityContext:
+  fsGroup: 1001
+
+securityContext:
+  readOnlyRootFilesystem: true
+  runAsNonRoot: true
+  runAsUser: 1001
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 100m
+    memory: 256Mi
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity:
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          labelSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/name
+                operator: In
+                values:
+                  - cdbase-backend
+          topologyKey: kubernetes.io/hostname
+
+# Application environment (used for log verbosity and feature flags)
+environment: production
+
+# Database configuration
+database:
+  # Set database.url to provide a full connection string and skip individual fields.
+  url: ""
+  host: ""
+  port: 5432
+  name: cdbase
+  username: cdbase
+  # Per-environment passwords used by the migration job secret.
+  # Replace with strong secrets before deploying.
+  passwords:
+    dev: "change-me"
+    staging: "change-me"
+    prod: "change-me"
+
+# Authentication
+auth:
+  # JWT signing secret — required. Generate with: openssl rand -base64 32
+  jwtSecret: ""
+
+# Frontend URL for CORS and redirect configuration
+frontend:
+  url: "https://app.example.com"
+
+# Logging
+logging:
+  level: "info"
+  format: "json"
+
+# Database migration settings
+migrations:
+  path: "/app/migrations"
+  tempPath: "/app/temp"
+  timeout: "5m"
+
+# Helm hook migration job configuration
+migration:
+  enabled: true
+  skip: false
+  dbmatePath: "./dbmate"
+  backoffLimit: 3
+  activeDeadlineSeconds: 300
+  resources:
+    limits:
+      cpu: 500m
+      memory: 256Mi
+    requests:
+      cpu: 50m
+      memory: 128Mi
+  annotations: {}
+  labels: {}
+  # Extra environment variables injected into the migration job.
+  env: []
+  # - name: CUSTOM_VAR
+  #   value: "custom-value"
+
+# Health check configuration
+livenessProbe:
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+readinessProbe:
+  initialDelaySeconds: 5
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 3
+
+# Extra environment variables injected into the main container.
+extraEnv: []
+# - name: CUSTOM_VAR
+#   value: "custom-value"
+
+# Ingress — disabled by default; configure for your cluster.
+ingress:
+  enabled: false
+  className: "nginx"
+  annotations: {}
+  hosts:
+    - host: api.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+          port: 80
+  tls:
+    - secretName: cdbase-backend-tls
+      hosts:
+        - api.example.com
+
+# PostgreSQL subchart — set postgresql.enabled=false to use an external database.
+postgresql:
+  enabled: true
+  image:
+    registry: docker.io
+    repository: bitnamilegacy/postgresql
+    tag: 15.4.0-debian-11-r45
+  auth:
+    # Replace all passwords with strong secrets before deploying.
+    postgresPassword: "change-me"
+    username: "cdbase"
+    password: "change-me"
+    database: "cdbase"
+  primary:
+    persistence:
+      enabled: true
+    service:
+      ports:
+        postgresql: 5432
+  service:
+    type: ClusterIP
+  resources:
+    limits:
+      cpu: 200m
+      memory: 256Mi
+    requests:
+      cpu: 50m
+      memory: 128Mi

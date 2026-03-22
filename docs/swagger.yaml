@@ -1,0 +1,1288 @@
+basePath: /api/v1
+definitions:
+  handlers.AuthResponse:
+    properties:
+      token:
+        type: string
+      user:
+        $ref: "#/definitions/models.User"
+    type: object
+  handlers.CreateDatabaseRequest:
+    properties:
+      connection_string:
+        type: string
+      database_name:
+        type: string
+      host:
+        type: string
+      name:
+        type: string
+      password:
+        type: string
+      port:
+        type: integer
+      ssl_mode:
+        type: string
+      username:
+        type: string
+    required:
+      - database_name
+      - host
+      - name
+      - password
+      - port
+      - username
+    type: object
+  handlers.LoginRequest:
+    properties:
+      email:
+        type: string
+      password:
+        type: string
+    required:
+      - email
+      - password
+    type: object
+  handlers.RegisterRequest:
+    properties:
+      email:
+        type: string
+      full_name:
+        type: string
+      password:
+        minLength: 6
+        type: string
+      username:
+        type: string
+    required:
+      - email
+      - password
+      - username
+    type: object
+  handlers.TestConnectionRequest:
+    properties:
+      connection_string:
+        type: string
+      database_name:
+        type: string
+      host:
+        type: string
+      password:
+        type: string
+      port:
+        type: integer
+      username:
+        type: string
+    required:
+      - database_name
+      - host
+      - password
+      - port
+      - username
+    type: object
+  models.AppRole:
+    enum:
+      - admin
+      - moderator
+      - user
+    type: string
+    x-enum-varnames:
+      - RoleAdmin
+      - RoleModerator
+      - RoleUser
+  models.Database:
+    properties:
+      connection_string:
+        type: string
+      created_at:
+        type: string
+      created_by:
+        type: string
+      database_name:
+        type: string
+      environment_id:
+        type: string
+      host:
+        type: string
+      id:
+        type: string
+      is_active:
+        type: boolean
+      name:
+        type: string
+      port:
+        type: integer
+      ssl_mode:
+        type: string
+      updated_at:
+        type: string
+      username:
+        type: string
+    type: object
+  models.Environment:
+    properties:
+      color:
+        type: string
+      created_at:
+        type: string
+      created_by:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  models.EnvironmentWithDatabases:
+    properties:
+      color:
+        type: string
+      created_at:
+        type: string
+      created_by:
+        type: string
+      databases:
+        items:
+          $ref: "#/definitions/models.Database"
+        type: array
+      description:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  models.Migration:
+    properties:
+      author_id:
+        type: string
+      created_at:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      migration_deployments:
+        items:
+          $ref: "#/definitions/models.MigrationDeployment"
+        type: array
+      name:
+        type: string
+      sql:
+        type: string
+      updated_at:
+        type: string
+      version:
+        type: string
+    type: object
+  models.MigrationDeployment:
+    properties:
+      applied_at:
+        type: string
+      approved_at:
+        type: string
+      approved_by:
+        type: string
+      created_at:
+        type: string
+      environment_id:
+        type: string
+      error_message:
+        type: string
+      execution_time:
+        type: integer
+      id:
+        type: string
+      migration_id:
+        type: string
+      status:
+        $ref: "#/definitions/models.MigrationDeploymentStatus"
+      updated_at:
+        type: string
+    type: object
+  models.MigrationDeploymentStatus:
+    enum:
+      - pending
+      - approved
+      - applied
+      - failed
+      - rejected
+    type: string
+    x-enum-varnames:
+      - StatusPending
+      - StatusApproved
+      - StatusApplied
+      - StatusFailed
+      - StatusRejected
+  models.Profile:
+    properties:
+      avatar_url:
+        type: string
+      created_at:
+        type: string
+      full_name:
+        type: string
+      id:
+        type: string
+      updated_at:
+        type: string
+      user_id:
+        type: string
+    type: object
+  models.User:
+    properties:
+      email:
+        type: string
+      id:
+        type: string
+      profile:
+        $ref: "#/definitions/models.Profile"
+      roles:
+        items:
+          $ref: "#/definitions/models.AppRole"
+        type: array
+    type: object
+host: api.cdbase.dev
+info:
+  contact:
+    email: support@swagger.io
+    name: API Support
+    url: http://www.swagger.io/support
+  description: Database Change Management Service API
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+  termsOfService: http://swagger.io/terms/
+  title: CdBase Backend API
+  version: "1.0"
+paths:
+  /admin/first/{email}:
+    post:
+      consumes:
+        - application/json
+      description: Creates the first admin user. Only works if no admins exist.
+      parameters:
+        - description: User email to make admin
+          in: path
+          name: email
+          required: true
+          type: string
+      produces:
+        - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties: true
+            type: object
+        "409":
+          description: Conflict
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+        - BearerAuth: []
+      summary: Create first admin
+      tags:
+        - admin
+  /admin/promote/{email}:
+    post:
+      consumes:
+        - application/json
+      description: Promote a user to admin role. Only existing admins can use this.
+      parameters:
+        - description: User email to promote
+          in: path
+          name: email
+          required: true
+          type: string
+      produces:
+        - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "403":
+          description: Forbidden
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+        - BearerAuth: []
+      summary: Promote user to admin
+      tags:
+        - admin
+  /admin/users:
+    get:
+      consumes:
+        - application/json
+      description: Get list of all users with their roles
+      produces:
+        - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              additionalProperties: true
+              type: object
+            type: array
+        "403":
+          description: Forbidden
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+        - BearerAuth: []
+      summary: Get all users
+      tags:
+        - admin
+    post:
+      consumes:
+        - application/json
+      description: Create a new user account (admin only)
+      parameters:
+        - description: User creation data
+          in: body
+          name: user
+          required: true
+          schema:
+            additionalProperties: true
+            type: object
+      produces:
+        - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "403":
+          description: Forbidden
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+        - BearerAuth: []
+      summary: Create new user
+      tags:
+        - admin
+  /admin/users/{email}/roles:
+    put:
+      consumes:
+        - application/json
+      description: Add or remove user role
+      parameters:
+        - description: Role update data
+          in: body
+          name: user
+          required: true
+          schema:
+            additionalProperties: true
+            type: object
+      produces:
+        - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "403":
+          description: Forbidden
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+        - BearerAuth: []
+      summary: Update user role
+      tags:
+        - admin
+  /auth/login:
+    post:
+      consumes:
+        - application/json
+      description: Authenticate user and return JWT token
+      parameters:
+        - description: Login credentials
+          in: body
+          name: credentials
+          required: true
+          schema:
+            $ref: "#/definitions/handlers.LoginRequest"
+      produces:
+        - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: "#/definitions/handlers.AuthResponse"
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Login user
+      tags:
+        - auth
+  /auth/register:
+    post:
+      consumes:
+        - application/json
+      description: Create a new user account
+      parameters:
+        - description: User registration data
+          in: body
+          name: user
+          required: true
+          schema:
+            $ref: "#/definitions/handlers.RegisterRequest"
+      produces:
+        - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "409":
+          description: Conflict
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Register new user
+      tags:
+        - auth
+  /auth/update-password:
+    put:
+      consumes:
+        - application/json
+      description: Update authenticated user's password
+      parameters:
+        - description: New password
+          in: body
+          name: password
+          required: true
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      produces:
+        - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+        - BearerAuth: []
+      summary: Update password
+      tags:
+        - auth
+  /environments:
+    get:
+      consumes:
+        - application/json
+      description: Retrieve all environments with their database configurations
+      produces:
+        - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: "#/definitions/models.Environment"
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+        - BearerAuth: []
+      summary: Get all environments
+      tags:
+        - environments
+    post:
+      consumes:
+        - application/json
+      description: Create a new deployment environment
+      parameters:
+        - description: Environment object
+          in: body
+          name: environment
+          required: true
+          schema:
+            $ref: "#/definitions/models.Environment"
+      produces:
+        - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: "#/definitions/models.Environment"
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+        - BearerAuth: []
+      summary: Create a new environment
+      tags:
+        - environments
+  /environments/{environment_id}/databases:
+    get:
+      consumes:
+        - application/json
+      description: Retrieve all databases for a specific environment
+      parameters:
+        - description: Environment ID
+          in: path
+          name: environment_id
+          required: true
+          type: string
+      produces:
+        - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: "#/definitions/models.Database"
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+        - BearerAuth: []
+      summary: Get databases for an environment
+      tags:
+        - databases
+    post:
+      consumes:
+        - application/json
+      description: Create a new database configuration for an environment
+      parameters:
+        - description: Environment ID
+          in: path
+          name: environment_id
+          required: true
+          type: string
+        - description: Database object
+          in: body
+          name: database
+          required: true
+          schema:
+            $ref: "#/definitions/handlers.CreateDatabaseRequest"
+      produces:
+        - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: "#/definitions/models.Database"
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+        - BearerAuth: []
+      summary: Create a new database
+      tags:
+        - databases
+  /environments/{environment_id}/databases/{id}:
+    delete:
+      consumes:
+        - application/json
+      description: Delete a database configuration
+      parameters:
+        - description: Environment ID
+          in: path
+          name: environment_id
+          required: true
+          type: string
+        - description: Database ID
+          in: path
+          name: id
+          required: true
+          type: string
+      produces:
+        - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+        - BearerAuth: []
+      summary: Delete database
+      tags:
+        - databases
+    get:
+      consumes:
+        - application/json
+      description: Retrieve a specific database by its ID
+      parameters:
+        - description: Environment ID
+          in: path
+          name: environment_id
+          required: true
+          type: string
+        - description: Database ID
+          in: path
+          name: id
+          required: true
+          type: string
+      produces:
+        - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: "#/definitions/models.Database"
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+        - BearerAuth: []
+      summary: Get database by ID
+      tags:
+        - databases
+    put:
+      consumes:
+        - application/json
+      description: Update an existing database configuration
+      parameters:
+        - description: Environment ID
+          in: path
+          name: environment_id
+          required: true
+          type: string
+        - description: Database ID
+          in: path
+          name: id
+          required: true
+          type: string
+        - description: Database object
+          in: body
+          name: database
+          required: true
+          schema:
+            $ref: "#/definitions/handlers.CreateDatabaseRequest"
+      produces:
+        - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: "#/definitions/models.Database"
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+        - BearerAuth: []
+      summary: Update database
+      tags:
+        - databases
+  /environments/{environment_id}/databases/{id}/test:
+    post:
+      consumes:
+        - application/json
+      description: Test connection to a database
+      parameters:
+        - description: Environment ID
+          in: path
+          name: environment_id
+          required: true
+          type: string
+        - description: Database ID
+          in: path
+          name: id
+          required: true
+          type: string
+      produces:
+        - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+        - BearerAuth: []
+      summary: Test database connection
+      tags:
+        - databases
+  /environments/{environment_id}/databases/test:
+    post:
+      consumes:
+        - application/json
+      description:
+        Test connection to a database using provided credentials without
+        saving
+      parameters:
+        - description: Environment ID
+          in: path
+          name: environment_id
+          required: true
+          type: string
+        - description: Connection details
+          in: body
+          name: connection
+          required: true
+          schema:
+            $ref: "#/definitions/handlers.TestConnectionRequest"
+      produces:
+        - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+        - BearerAuth: []
+      summary: Test database connection before creation
+      tags:
+        - databases
+  /environments/{id}:
+    get:
+      consumes:
+        - application/json
+      description: Retrieve a specific environment by its ID
+      parameters:
+        - description: Environment ID
+          in: path
+          name: id
+          required: true
+          type: string
+      produces:
+        - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: "#/definitions/models.EnvironmentWithDatabases"
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+        - BearerAuth: []
+      summary: Get environment by ID
+      tags:
+        - environments
+  /migrations:
+    get:
+      consumes:
+        - application/json
+      description: Retrieve all migrations with their deployment status
+      produces:
+        - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: "#/definitions/models.Migration"
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+        - BearerAuth: []
+      summary: Get all migrations
+      tags:
+        - migrations
+    post:
+      consumes:
+        - application/json
+      description: Create a new database migration with SQL content
+      parameters:
+        - description: Migration object
+          in: body
+          name: migration
+          required: true
+          schema:
+            $ref: "#/definitions/models.Migration"
+      produces:
+        - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: "#/definitions/models.Migration"
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+        - BearerAuth: []
+      summary: Create a new migration
+      tags:
+        - migrations
+  /migrations/{id}:
+    get:
+      description: Get a migration by ID
+      parameters:
+        - description: Migration ID
+          in: path
+          name: id
+          required: true
+          type: string
+      produces:
+        - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: "#/definitions/models.Migration"
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+        - BearerAuth: []
+      summary: Get a migration
+      tags:
+        - migrations
+  /migrations/{id}/approve/{env_id}:
+    post:
+      consumes:
+        - application/json
+      description: Approve a migration for deployment to a specific environment
+      parameters:
+        - description: Migration ID
+          in: path
+          name: id
+          required: true
+          type: string
+        - description: Environment ID
+          in: path
+          name: env_id
+          required: true
+          type: string
+      produces:
+        - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+        - BearerAuth: []
+      summary: Approve migration for environment
+      tags:
+        - migrations
+  /migrations/{id}/deploy:
+    post:
+      consumes:
+        - application/json
+      description: Create a new deployment for a migration to an environment
+      parameters:
+        - description: Migration ID
+          in: path
+          name: id
+          required: true
+          type: string
+        - description: Environment ID
+          in: body
+          name: deployment
+          required: true
+          schema:
+            type: object
+      produces:
+        - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: "#/definitions/models.MigrationDeployment"
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+        - BearerAuth: []
+      summary: Create a migration deployment
+      tags:
+        - migrations
+  /migrations/{id}/reject/{env_id}:
+    post:
+      consumes:
+        - application/json
+      description: Reject a migration for deployment to a specific environment
+      parameters:
+        - description: Migration ID
+          in: path
+          name: id
+          required: true
+          type: string
+        - description: Environment ID
+          in: path
+          name: env_id
+          required: true
+          type: string
+      produces:
+        - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+        - BearerAuth: []
+      summary: Reject migration for environment
+      tags:
+        - migrations
+  /migrations/{id}/rollback/{env_id}:
+    post:
+      consumes:
+        - application/json
+      description: Rollback the last applied database migration from a specific environment
+      parameters:
+        - description: Migration ID
+          in: path
+          name: id
+          required: true
+          type: string
+        - description: Environment ID
+          in: path
+          name: env_id
+          required: true
+          type: string
+      produces:
+        - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+        - BearerAuth: []
+      summary: Rollback migration from environment
+      tags:
+        - migrations
+  /migrations/{migration_id}/apply/{env_id}/{db_id}:
+    post:
+      consumes:
+        - application/json
+      description: Apply a migration to the specified database
+      parameters:
+        - description: Migration ID
+          in: path
+          name: migration_id
+          required: true
+          type: string
+        - description: Environment ID
+          in: path
+          name: env_id
+          required: true
+          type: string
+        - description: Database ID
+          in: path
+          name: db_id
+          required: true
+          type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+        - BearerAuth: []
+      summary: Apply migration to database
+      tags:
+        - migrations
+  /migrations/status/{env_id}:
+    get:
+      consumes:
+        - application/json
+      description: Get the current migration status for a specific environment
+      parameters:
+        - description: Environment ID
+          in: path
+          name: env_id
+          required: true
+          type: string
+      produces:
+        - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+        - BearerAuth: []
+      summary: Get migration status for environment
+      tags:
+        - migrations
+securityDefinitions:
+  BearerAuth:
+    description: Type "Bearer" followed by a space and JWT token.
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"
